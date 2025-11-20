@@ -9,13 +9,12 @@ if (process.argv.length < 3) {
 }
 
 const dirPath = process.argv[2]
-console.log(`\nProcessing images in directory: ${dirPath}`)
+console.log(`\nProcessing images in directory: ${dirPath}\n`)
 
 const files = fs.readdirSync(dirPath)
 
 for (const file of files) {
     const filePath = `${dirPath}/${file}`
-    console.log(`Processing file: ${filePath}`)
 
     // Construct sharp instance and get metadata
     const instance = sharp(filePath)
@@ -25,8 +24,9 @@ for (const file of files) {
     // Skip files without readable metadata
     try {
         metadata = await instance.metadata()
+        console.log(`Processing file: ${filePath}`)
     } catch (error) {
-        console.error(`The following is either not a file or not an image file with readable metadata and will be skipped: "${filePath}"`)
+        console.error(`Not a valid image file and will be skipped: "${filePath}"`)
         continue
     }
 
