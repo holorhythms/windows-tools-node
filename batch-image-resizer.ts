@@ -9,7 +9,7 @@ if (process.argv.length < 3) {
 }
 
 const dirPath = process.argv[2]
-console.log(`Processing images in directory: ${dirPath}`)
+console.log(`\nProcessing images in directory: ${dirPath}`)
 
 const files = fs.readdirSync(dirPath)
 
@@ -19,7 +19,16 @@ for (const file of files) {
 
     // Construct sharp instance and get metadata
     const instance = sharp(filePath)
-    const metadata = await instance.metadata()
+
+    let metadata: sharp.Metadata
+    
+    // Skip files without readable metadata
+    try {
+        metadata = await instance.metadata()
+    } catch (error) {
+        console.error(`The following is either not a file or not an image file with readable metadata and will be skipped: "${filePath}"`)
+        continue
+    }
 
     // Calculate scale factor based on largest dimension
     const widthIsLarger = metadata.width && metadata.height && metadata.width > metadata.height
@@ -44,4 +53,4 @@ for (const file of files) {
         .toFile(outputFilePath)
 }
 
-console.log('Batch image resizing complete!')
+console.log(`\nBatch image resizing complete!\n`)
